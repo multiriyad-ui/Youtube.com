@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViewTube - Video Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #272727;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent: #ff0000;
+            --accent-hover: #cc0000;
+            --sidebar-width: 240px;
+            --header-height: 56px;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 1000;
+            border-bottom: 1px solid #333;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .menu-btn:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            background: var(--accent);
+            width: 34px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 10px solid white;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        /* Search Bar */
+        .search-container {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            max-width: 600px;
+            margin: 0 32px;
+        }
+
+        .search-form {
+            display: flex;
+            flex: 1;
+        }
+
+        .search-input {
+            flex: 1;
+            height: 40px;
+            background: var(--bg-secondary);
+            border: 1px solid #444;
+            border-right: none;
+            border-radius: 20px 0 0 20px;
+            color: var(--text-primary);
+            padding: 0 16px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #1c62b9;
+        }
+
+        .search-btn {
+            height: 40px;
+            width: 64px;
+            background: var(--bg-tertiary);
+            border: 1px solid #444;
+            border-left: none;
+            border-radius: 0 20px 20px 0;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .search-btn:hover {
+            background: #444;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--accent);
+            color: white;
+            border-radius: 10px;
+            font-size: 10px;
+            padding: 1px 4px;
+            font-weight: 700;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--header-height));
+            background: var(--bg-primary);
+            overflow-y: auto;
+            z-index: 900;
+            transition: transform 0.3s ease;
+            padding: 12px 0;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 3px;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-section {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #333;
+        }
+
+        .sidebar-section:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 8px 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 10px 24px;
+            cursor: pointer;
+            border-radius: 10px;
+            margin: 0 8px;
+            transition: background 0.2s;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .sidebar-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .sidebar-item.active {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+        }
+
+        .sidebar-item svg {
+            flex-shrink: 0;
+        }
+
+        .sidebar-item span {
+            font-size: 14px;
+        }
+
+        .channel-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 24px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        /* Filter Chips */
+        .filter-chips {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            scrollbar-width: none;
+        }
+
+        .filter-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            white-space: nowrap;
+            padding: 8px 16px;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .chip:hover {
+            background: #444;
+        }
+
+        .chip.active {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        /* Video Grid */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            cursor: pointer;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .video-card:hover .video-thumbnail img {
+            transform: scale(1.05);
+        }
+
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .video-thumbnail img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .video-thumbnail .thumbnail-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .video-card:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .video-info {
+            display: flex;
+            gap: 12px;
+            padding: 12px 4px;
+        }
+
+        .channel-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+        }
+
+        .video-meta {
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .channel-name {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .channel-name:hover {
+            color: var(--text-primary);
+        }
+
+        .video-stats {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ===== VIDEO PLAYER PAGE ===== */
+        .player-page {
+            display: none;
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 24px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .player-page.expanded {
+            margin-left: 0;
+        }
+
+        .player-layout {
+            display: flex;
+            gap: 24px;
+        }
+
+        .player-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .player-sidebar {
+            width: 400px;
+            flex-shrink: 0;
+        }
+
+        /* Video Player */
+        .video-player-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .video-player-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .custom-player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-video-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .player-video-area video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .player-big-play {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 72px;
+            height: 72px;
+            background: rgba(255,0,0,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, opacity 0.3s;
+            cursor: pointer;
+        }
+
+        .player-big-play:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .player-big-play.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Player Controls */
+        .player-controls {
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            padding: 8px 16px 12px;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            transform: translateY(0);
+            transition: transform 0.3s;
+        }
+
+        .progress-container {
+            position: relative;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+            position: relative;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .progress-container:hover .progress-bar::after {
+            opacity: 1;
+        }
+
+        .progress-container:hover {
+            height: 6px;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .volume-slider {
+            width: 80px;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .time-display {
+            color: white;
+            font-size: 13px;
+            margin: 0 8px;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        /* Video Details */
+        .video-details {
+            margin-bottom: 16px;
+        }
+
+        .video-details h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .video-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .action-group {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .action-btn.liked {
+            color: #2196f3;
+        }
+
+        .action-divider {
+            width: 1px;
+            background: #444;
+            margin: 8px 0;
+        }
+
+        .subscribe-btn {
+            padding: 10px 20px;
+            background: white;
+            color: black;
+            border: none;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .subscribe-btn:hover {
+            background: #eee;
+        }
+
+        .subscribe-btn.subscribed {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* Channel Info */
+        .channel-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .channel-info .channel-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 18px;
+        }
+
+        .channel-info .channel-details {
+            flex: 1;
+        }
+
+        .channel-info .channel-title {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .channel-info .subscriber-count {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Description */
+        .description-box {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+
+        .description-box .views-date {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .description-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            white-space: pre-wrap;
+            max-height: 60px;
+            overflow: hidden;
+            transition: max-height 0.3s;
+        }
+
+        .description-text.expanded {
+            max-height: 500px;
+        }
+
+        .show-more {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* Comments */
+        .comments-section {
+            margin-top: 16px;
+        }
+
+        .comments-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .comments-header h3 {
+            font-size: 18px;
+        }
+
+        .sort-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .sort-btn:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .add-comment {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .comment-input {
+            flex: 1;
+            background: none;
+            border: none;
+            border-bottom: 1px solid #444;
+            color: var(--text-primary);
+            padding: 8px 0;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .comment-input:focus {
+            border-bottom-color: var(--text-primary);
+        }
+
+        .comment {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-author {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .comment-author span {
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-left: 8px;
+        }
+
+        .comment-text {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .comment-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-like-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            padding: 4px;
+            border-radius: 4px;
+            transition: color 0.2s;
+        }
+
+        .comment-like-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Recommended Videos Sidebar */
+        .recommended-video {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .recommended-video:hover {
+            background: var(--bg-secondary);
+        }
+
+        .rec-thumbnail {
+            position: relative;
+            width: 168px;
+            flex-shrink: 0;
+            height: 94px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--bg-tertiary);
+        }
+
+        .rec-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .rec-thumbnail .duration {
+            bottom: 4px;
+            right: 4px;
+        }
+
+        .rec-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .rec-title {
+            font-size: 13px;
+            font-weight: 600;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .rec-channel {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .rec-stats {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* ===== SEARCH RESULTS PAGE ===== */
+        .search-page {
+            display: none;
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 24px;
+        }
+
+        .search-page.expanded {
+            margin-left: 0;
+        }
+
+        .search-result {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+
+        .search-result:hover {
+            background: var(--bg-secondary);
+        }
+
+        .search-thumbnail {
+            position: relative;
+            width: 360px;
+            height: 202px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-tertiary);
+        }
+
+        .search-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .search-result-info {
+            flex: 1;
+        }
+
+        .search-result-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .search-result-stats {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .search-result-channel {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .search-result-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 9999;
+            transition: transform 0.3s;
+            pointer-events: none;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--bg-tertiary);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .player-sidebar {
+                width: 320px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .player-layout {
+                flex-direction: column;
+            }
+
+            .player-sidebar {
+                width: 100%;
+            }
+
+            .search-thumbnail {
+                width: 200px;
+                height: 112px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content,
+            .player-page,
+            .search-page {
+                margin-left: 0;
+            }
+
+            .search-container {
+                margin: 0 12px;
+            }
+
+            .logo-text {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-thumbnail {
+                width: 160px;
+                height: 90px;
+            }
+
+            .search-result-title {
+                font-size: 14px;
+            }
+        }
+
+        /* Dark overlay for mobile sidebar */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 850;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .trending-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255,0,0,0.15);
+            color: #ff6b6b;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== HEADER ===== -->
+<header>
+    <div class="header-left">
+        <button class="menu-btn" onclick="toggleSidebar()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+            </svg>
+        </button>
+        <div class="logo" onclick="showHome()">
+            <div class="logo-icon"></div>
+            <span class="logo-text">View<span>Tube</span></span>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <form class="search-form" onsubmit="handleSearch(event)">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search videos..." autocomplete="off">
+            <button type="submit" class="search-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <div class="header-right">
+        <button class="icon-btn" onclick="showToast('🎤 Voice search coming soon!')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+            </svg>
+        </button>
+        <button class="icon-btn" onclick="showToast('📤 Upload feature coming soon!')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+            </svg>
+        </button>
+        <button class="icon-btn" onclick="showToast('🔔 3 new notifications!')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+            </svg>
+            <span class="notification-badge">3</span>
+        </button>
+        <div class="avatar" onclick="showToast('👤 Profile page coming soon!')">U</div>
+    </div>
+</header>
+
+<!-- ===== SIDEBAR ===== -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+        <div class="sidebar-item active" onclick="showHome(); setActiveNav(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Home</span>
+        </div>
+        <div class="sidebar-item" onclick="showToast('🔥 Shorts coming soon!'); setActiveNav(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.77 10.32l-1.2-.5L18 9c1.66 0 3-1.34 3-3s-1.34-3-3-3h-1V1h-2v2H9V1H7v2H6C4.34 3 3 4.34 3 6s1.34 3 3 3l1.43-.18-1.2.5C4.23 10.08 3 11.79 3 13.5 3 16 5 18 7.5 18l.01 3h2v-3h5.01l-.01 3h2l.01-3C19 18 21 16 21 13.5c0-1.71-1.23-3.42-3.23-3.18z"/>
+            </svg>
+            <span>Shorts</span>
+        </div>
+        <div class="sidebar-item" onclick="showToast('📺 Subscriptions coming soon!'); setActiveNav(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/>
+            </svg>
+            <span>Subscriptions</span>
+        </div>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-title">You</div>
+        <div class="sidebar-item" onclick="showToast('📚 Library coming soon!'); setActiveNav(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/>
+            </svg>
+            <span>Library</span>
+        </div>
+        <div class="sidebar-item" onclick="showToast('🕐 History coming soon!'); setActiveNav(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 3a9 9 0 1 0 9 9h-2c0 3.87-3.13 7-7 7s-7-3.13-7-7 3.13-7 7-7V1l4 4-4 4V3zm-1 5v6l4.25 2.52.77-1.28-3.52-2.09V8H12z"/>
+            </svg>
+            <span>History</span>
+        </div>
+        <div class="sidebar-item" onclick="showToast('▶️ Your videos coming soon!'); setActiveNav(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 6.47L5.76 10H20v8H4V6.47M22 4h-4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4z"/>
+            </svg>
+            <span>Your Videos</span>
+        </div>
+        <div class="sidebar-item" onclick="showToast('⏰ Watch Later coming soon!'); setActiveNav(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M22 3l-4.5 4.5L19 5h-6c-3.87 0-7 3.13-7 7s3.13 7 7 7 7-3.13 7-7h2c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9h6l1.5-1.5L22 3zm-7.5 4.5V12l3.5 2.1-.75 1.23L13 13V7.5h1.5z"/>
+            </svg>
+            <span>Watch Later</span>
+        </div>
+        <div class="sidebar-item" onclick="showToast('👍 Liked videos coming soon!'); setActiveNav(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>
+            </svg>
+            <span>Liked Videos</span>
+        </div>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-title">Subscriptions</div>
+        <div class="sidebar-item" onclick="filterByChannel('TechMaster')">
+            <div class="channel-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2); width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white;">T</div>
+            <span>TechMaster</span>
+        </div>
+        <div class="sidebar-item" onclick="filterByChannel('CodeWithMe')">
+            <div class="channel-avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c); width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white;">C</div>
+            <span>CodeWithMe</span>
+        </div>
+        <div class="sidebar-item" onclick="filterByChannel('GameZone')">
+            <div class="channel-avatar" style="background: linear-gradient(135deg, #4facfe, #00f2fe); width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white;">G</div>
+            <span>GameZone</span>
+        </div>
+        <div class="sidebar-item" onclick="filterByChannel('MusicVibes')">
+            <div class="channel-avatar" style="background: linear-gradient(135deg, #43e97b, #38f9d7); width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white;">M</div>
+            <span>MusicVibes</span>
+        </div>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-title">Explore</div>
+        <div class="sidebar-item" onclick="showToast('🔥 Trending page coming soon!')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.2 10c-.47-2.76-2.13-5.2-4.2-6v.2c0 1-1 2-2 2s-2-1-2-2V4c-2.6 1.22-4.44 4.17-4.47 7H5v.5C5 14.1 6 16 7.41 17.41c.47.47 1.02.85 1.59 1.09V17c0-1 1-2 2-2h2c1 0 2 1 2 2v1.5c.57-.24 1.12-.62 1.59-1.09C18 16 19 14.1 19 11.5V11h-.2c-.19-.34-.38-.67-.6-1z"/>
+            </svg>
+            <span>Trending</span>
+        </div>
+        <div class="sidebar-item" onclick="filterByCategory('Gaming')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M15 7.5V2H9v5.5l3 3 3-3zM7.5 9H2v6h5.5l3-3-3-3zM9 16.5V22h6v-5.5l-3-3-3 3zM16.5 9l-3 3 3 3H22V9h-5.5z"/>
+            </svg>
+            <span>Gaming</span>
+        </div>
+        <div class="sidebar-item" onclick="filterByCategory('Music')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+            </svg>
+            <span>Music</span>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== HOME PAGE ===== -->
+<main class="main-content" id="homePage">
+    <!-- Filter Chips -->
+    <div class="filter-chips" id="filterChips">
+        <button class="chip active" onclick="filterVideos('All', this)">All</button>
+        <button class="chip" onclick="filterVideos('Gaming', this)">Gaming</button>
+        <button class="chip" onclick="filterVideos('Music', this)">Music</button>
+        <button class="chip" onclick="filterVideos('Tech', this)">Technology</button>
+        <button class="chip" onclick="filterVideos('Coding', this)">Coding</button>
+        <button class="chip" onclick="filterVideos('Vlogs', this)">Vlogs</button>
+        <button class="chip" onclick="filterVideos('Science', this)">Science</button>
+        <button class="chip" onclick="filterVideos('Sports', this)">Sports</button>
+        <button class="chip" onclick="filterVideos('Comedy', this)">Comedy</button>
+        <button class="chip" onclick="filterVideos('News', this)">News</button>
+    </div>
+
+    <!-- Video Grid -->
+    <div class="video-grid" id="videoGrid">
+        <!-- Videos will be rendered by JavaScript -->
+    </div>
+</main>
+
+<!-- ===== VIDEO PLAYER PAGE ===== -->
+<div class="player-page" id="playerPage">
+    <div class="player-layout">
+        <!-- Main Player -->
+        <div class="player-main">
+            <!-- Player -->
+            <div class="video-player-wrapper">
+                <div class="custom-player" id="customPlayer">
+                    <div class="player-video-area" id="playerVideoArea" onclick="togglePlay()">
+                        <!-- Big Play Button -->
+                        <div class="player-big-play hidden" id="bigPlayBtn" onclick="togglePlay()">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                        <!-- Animated thumbnail/player -->
+                        <div id="playerThumbnailDisplay" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+                        </div>
+                    </div>
+                    <!-- Controls -->
+                    <div class="player-controls" id="playerControls">
+                        <div class="progress-container" id="progressContainer" onclick="seekVideo(event)">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <div class="controls-row">
+                            <button class="ctrl-btn" onclick="togglePlay()" id="playPauseBtn">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </button>
+                            <button class="ctrl-btn" onclick="skipBack()">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                                </svg>
+                            </button>
+                            <button class="ctrl-btn" onclick="skipForward()">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                                </svg>
+                            </button>
+                            <div class="volume-container">
+                                <button class="ctrl-btn" onclick="toggleMute()" id="muteBtn">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                    </svg>
+                                </button>
+                                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="80" oninput="setVolume(this.value)">
+                            </div>
+                            <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+                            <div class="spacer"></div>
+                            <button class="ctrl-btn" onclick="showToast('📝 Subtitles coming soon!')">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h2v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z"/>
+                                </svg>
+                            </button>
+                            <button class="ctrl-btn" onclick="showToast('⚙️ Settings coming soon!')">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                                </svg>
+                            </button>
+                            <button class="ctrl-btn" onclick="toggleFullscreen()">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Info -->
+            <div class="video-details" id="videoDetails">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+
+        <!-- Recommended Sidebar -->
+        <div class="player-sidebar" id="recommendedSidebar">
+            <h3 style="margin-bottom: 16px;">Up Next</h3>
+            <div id="recommendedVideos">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== SEARCH RESULTS PAGE ===== -->
+<div class="search-page" id="searchPage">
+    <div id="searchResults">
+        <!-- Filled by JS -->
+    </div>
+</div>
+
+<script>
+// ===========================
+// DATA - Video Database
+// ===========================
+const videos = [
+    {
+        id: 1,
+        title: "Complete React.js Tutorial for Beginners 2024 - Build Real Projects",
+        channel: "CodeWithMe",
+        channelColor: "linear-gradient(135deg, #f093fb, #f5576c)",
+        channelInitial: "C",
+        views: "2.4M",
+        uploadDate: "2 weeks ago",
+        duration: "1:24:35",
+        category: "Coding",
+        thumbnail: "https://picsum.photos/seed/react2024/480/270",
+        subscribers: "890K",
+        likes: "98K",
+        description: "In this comprehensive React.js tutorial, we'll build three real-world projects from scratch. You'll learn hooks, state management, API integration, and much more!\n\nTopics covered:\n• React fundamentals\n• Hooks (useState, useEffect, useContext)\n• React Router\n• API calls with fetch\n• Deploying to production\n\n⭐ LIKE & SUBSCRIBE for more tutorials!",
+        trending: true
+    },
+    {
+        id: 2,
+        title: "Top 10 Gaming Setups of 2024 - The ULTIMATE Battlestations",
+        channel: "GameZone",
+        channelColor: "linear-gradient(135deg, #4facfe, #00f2fe)",
+        channelInitial: "G",
+        views: "5.1M",
+        uploadDate: "5 days ago",
+        duration: "18:42",
+        category: "Gaming",
+        thumbnail: "https://picsum.photos/seed/gaming2024/480/270",
+        subscribers: "3.2M",
+        likes: "312K",
+        description: "We showcase the most insane gaming setups we've ever seen! From beginner to ultra-enthusiast, these battlestations will blow your mind.\n\nEvery setup featured includes full specs and pricing so you can recreate your favorite!",
+        trending: true
+    },
+    {
+        id: 3,
+        title: "Chill Lo-Fi Hip Hop - Study / Relax / Focus 🎵 24/7 Live Stream",
+        channel: "MusicVibes",
+        channelColor: "linear-gradient(135deg, #43e97b, #38f9d7)",
+        channelInitial: "M",
+        views: "12M",
+        uploadDate: "3 months ago",
+        duration: "LIVE",
+        category: "Music",
+        thumbnail: "https://picsum.photos/seed/lofi/480/270",
+        subscribers: "2.1M",
+        likes: "450K",
+        description: "Enjoy our 24/7 live lo-fi hip hop stream perfect for studying, relaxing, or focusing on work.\n\nPlaylist includes:\n🎵 Lo-fi beats\n🎵 Chillhop\n🎵 Jazz hop\n🎵 Ambient music\n\nNo ads, just music! ☕"
+    },
+    {
+        id: 4,
+        title: "I Tried Every AI Tool in 2024 - Honest Review After 6 Months",
+        channel: "TechMaster",
+        channelColor: "linear-gradient(135deg, #667eea, #764ba2)",
+        channelInitial: "T",
+        views: "890K",
+        uploadDate: "1 week ago",
+        duration: "32:17",
+        category: "Tech",
+        thumbnail: "https://picsum.photos/seed/aitools/480/270",
+        subscribers: "1.5M",
+        likes: "67K",
+        description: "After spending 6 months using every major AI tool available, here's my completely honest review covering ChatGPT, Claude, Gemini, Midjourney, and many more.\n\nTimestamps:\n0:00 - Introduction\n3:45 - ChatGPT\n8:20 - Claude\n15:30 - Gemini\n22:00 - Image AI tools\n28:00 - Final verdict"
+    },
+    {
+        id: 5,
+        title: "Python for Data Science - Complete Bootcamp 2024 | Free Course",
+        channel: "CodeWithMe",
+        channelColor: "linear-gradient(135deg, #f093fb, #f5576c)",
+        channelInitial: "C",
+        views: "3.7M",
+        uploadDate: "1 month ago",
+        duration: "8:45:00",
+        category: "Coding",
+        thumbnail: "https://picsum.photos/seed/python/480/270",
+        subscribers: "890K",
+        likes: "201K",
+        description: "Complete Python for Data Science course - TOTALLY FREE! Learn pandas, numpy, matplotlib, scikit-learn, and more.\n\nThis course covers everything from Python basics to advanced machine learning algorithms."
+    },
+    {
+        id: 6,
+        title: "GTA 6 - Everything We Know (Trailer Breakdown + Analysis)",
+        channel: "GameZone",
+        channelColor: "linear-gradient(135deg, #4facfe, #00f2fe)",
+        channelInitial: "G",
+        views: "18M",
+        uploadDate: "3 weeks ago",
+        duration: "24:58",
+        category: "Gaming",
+        thumbnail: "https://picsum.photos/seed/gta6/480/270",
+        subscribers: "3.2M",
+        likes: "987K",
+        description: "Breaking down every single frame of the GTA 6 trailer. Here's everything we know about the game, including leaked details, map size, characters, and release date.",
+        trending: true
+    },
+    {
+        id: 7,
+        title: "7 Days Building a Startup from Scratch - Full Documentary",
+        channel: "TechMaster",
+        channelColor: "linear-gradient(135deg, #667eea, #764ba2)",
+        channelInitial: "T",
+        views: "4.2M",
+        uploadDate: "2 months ago",
+        duration: "1:12:44",
+        category: "Tech",
+        thumbnail: "https://picsum.photos/seed/startup/480/270",
+        subscribers: "1.5M",
+        likes: "189K",
+        description: "I built a complete startup from zero to launch in just 7 days. Watch the full journey - the highs, the lows, the failures, and the wins.\n\nDay by day breakdown:\nDay 1: Idea & validation\nDay 2-3: Building MVP\nDay 4-5: Testing\nDay 6: Launch prep\nDay 7: LAUNCH!"
+    },
+    {
+        id: 8,
+        title: "BTS - New Song 2024 Official MV (방탄소년단 새 노래)",
+        channel: "MusicVibes",
+        channelColor: "linear-gradient(135deg, #43e97b, #38f9d7)",
+        channelInitial: "M",
+        views: "47M",
+        uploadDate: "1 week ago",
+        duration: "3:42",
+        category: "Music",
+        thumbnail: "https://picsum.photos/seed/bts2024/480/270",
+        subscribers: "2.1M",
+        likes: "4.2M",
+        description: "Official Music Video for our new single! 🎵\n\nStream on all platforms now!\n\n#BTS #Music #KPop",
+        trending: true
+    },
+    {
+        id: 9,
+        title: "Building a Full Stack App with Next.js 14 + PostgreSQL",
+        channel: "CodeWithMe",
+        channelColor: "linear-gradient(135deg, #f093fb, #f5576c)",
+        channelInitial: "C",
+        views: "567K",
+        uploadDate: "4 days ago",
+        duration: "3:28:15",
+        category: "Coding",
+        thumbnail: "https://picsum.photos/seed/nextjs14/480/270",
+        subscribers: "890K",
+        likes: "45K",
+        description: "Build a production-ready full-stack app with Next.js 14, PostgreSQL, Prisma, and Tailwind CSS. We'll implement authentication, database operations, and deploy to Vercel."
+    },
+    {
+        id: 10,
+        title: "The Science of Black Holes - Explained in 10 Minutes",
+        channel: "ScienceHub",
+        channelColor: "linear-gradient(135deg, #fa709a, #fee140)",
+        channelInitial: "S",
+        views: "8.9M",
+        uploadDate: "6 months ago",
+        duration: "10:23",
+        category: "Science",
+        thumbnail: "https://picsum.photos/seed/blackhole/480/270",
+        subscribers: "5.6M",
+        likes: "678K",
+        description: "Everything you need to know about black holes explained simply! From Schwarzschild radius to Hawking radiation."
+    },
+    {
+        id: 11,
+        title: "FIFA World Cup 2026 - Team Rankings & Predictions",
+        channel: "SportsCentral",
+        channelColor: "linear-gradient(135deg, #0ba360, #3cba92)",
+        channelInitial: "S",
+        views: "1.2M",
+        uploadDate: "3 days ago",
+        duration: "28:14",
+        category: "Sports",
+        thumbnail: "https://picsum.photos/seed/worldcup/480/270",
+        subscribers: "750K",
+        likes: "89K",
+        description: "Comprehensive analysis of all World Cup 2026 teams. Who will win? Expert predictions inside!"
+    },
+    {
+        id: 12,
+        title: "Stand-Up Comedy Special - Best of 2024 | Full Show",
+        channel: "LaughFactory",
+        channelColor: "linear-gradient(135deg, #f7971e, #ffd200)",
+        channelInitial: "L",
+        views: "6.7M",
+        uploadDate: "2 weeks ago",
+        duration: "58:32",
+        category: "Comedy",
+        thumbnail: "https://picsum.photos/seed/comedy/480/270",
+        subscribers: "4.1M",
+        likes: "523K",
+        description: "Our best comedy special of 2024 featuring top comedians! 2 hours of non-stop laughs.",
+        trending: true
+    }
+];
+
+// ===========================
+// APP STATE
+// ===========================
+let currentVideo = null;
+let isPlaying = false;
+let isMuted = false;
+let currentTime = 0;
+let totalDuration = 0;
+let playerInterval = null;
+let currentFilter = 'All';
+let sidebarOpen = true;
+let likedVideos = new Set();
+let subscribedChannels = new Set();
+
+// ===========================
+// INITIALIZATION
+// ===========================
+document.addEventListener('DOMContentLoaded', () => {
+    renderVideoGrid(videos);
+    checkWindowSize();
+    window.addEventListener('resize', checkWindowSize);
+});
+
+function checkWindowSize() {
+    if (window.innerWidth <= 768) {
+        sidebarOpen = false;
+        document.getElementById('sidebar').classList.add('collapsed');
+    } else {
+        sidebarOpen = true;
+        document.getElementById('sidebar').classList.remove('collapsed');
+    }
+    updateContentMargin();
+}
+
+// ===========================
+// PAGE NAVIGATION
+// ===========================
+function showHome() {
+    document.getElementById('homePage').style.display = 'block';
+    document.getElementById('playerPage').style.display = 'none';
+    document.getElementById('searchPage').style.display = 'none';
+    stopPlayer();
+}
+
+function showPlayer(videoId) {
+    currentVideo = videos.find(v => v.id === videoId);
+    if (!currentVideo) return;
+
+    document.getElementById('homePage').style.display = 'none';
+    document.getElementById('playerPage').style.display = 'block';
+    document.getElementById('searchPage').style.display = 'none';
+
+    renderVideoPlayer();
+    renderVideoDetails();
+    renderRecommendedVideos();
+    startPlayer();
+    window.scrollTo(0, 0);
+}
+
+function showSearchPage(query) {
+    document.getElementById('homePage').style.display = 'none';
+    document.getElementById('playerPage').style.display = 'none';
+    document.getElementById('searchPage').style.display = 'block';
+    stopPlayer();
+    renderSearchResults(query);
+}
+
+// ===========================
+// SIDEBAR
+// ===========================
+function toggleSidebar() {
+    sidebarOpen = !sidebarOpen;
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    if (window.innerWidth <= 768) {
+        sidebar.classList.toggle('mobile-open', sidebarOpen);
+        overlay.classList.toggle('show', sidebarOpen);
+    } else {
+        sidebar.classList.toggle('collapsed', !sidebarOpen);
+        updateContentMargin();
+    }
+}
+
+function updateContentMargin() {
+    const pages = ['homePage', 'playerPage', 'searchPage'];
+    pages.forEach(id => {
+        const el = document.getElementById(id);
+        if (window.innerWidth > 768) {
+            el.classList.toggle('expanded', !sidebarOpen);
+        } else {
+            el.classList.add('expanded');
+        }
+    });
+}
+
+function setActiveNav(el) {
+    document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+    el.classList.add('active');
+}
+
+// ===========================
+// RENDER VIDEO GRID
+// ===========================
+function renderVideoGrid(videosToRender) {
+    const grid = document.getElementById('videoGrid');
+    if (videosToRender.length === 0) {
+        grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 80px; color: var(--text-secondary);">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.3; margin-bottom:16px;">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+                </svg>
+                <p style="font-size: 20px; font-weight: 600;">No videos found</p>
+                <p style="margin-top: 8px;">Try a different filter or search term</p>
+            </div>`;
+        return;
+    }
+
+    grid.innerHTML = videosToRender.map(video => `
+        <div class="video-card" onclick="showPlayer(${video.id})">
+            <div class="video-thumbnail">
+                <img src="${video.thumbnail}" alt="${video.title}" loading="lazy" onerror="this.src='https://picsum.photos/480/270?random=${video.id}'">
+                <div class="play-overlay">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <span class="duration" style="background: ${video.duration === 'LIVE' ? 'var(--accent)' : 'rgba(0,0,0,0.85)'}">
+                    ${video.duration === 'LIVE' ? '🔴 LIVE' : video.duration}
+                </span>
+            </div>
+            <div class="video-info">
+                <div class="channel-icon" style="background: ${video.channelColor}">
+                    ${video.channelInitial}
+                </div>
+                <div class="video-meta">
+                    ${video.trending ? '<div class="trending-badge">🔥 Trending</div>' : ''}
+                    <div class="video-title">${video.title}</div>
+                    <div class="channel-name">${video.channel}</div>
+                    <div class="video-stats">${video.views} views • ${video.uploadDate}</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===========================
+// FILTER
+// ===========================
+function filterVideos(category, btn) {
+    currentFilter = category;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const filtered = category === 'All' ? videos : videos.filter(v => v.category === category);
+    renderVideoGrid(filtered);
+    showHome();
+}
+
+function filterByChannel(channel) {
+    const filtered = videos.filter(v => v.channel === channel);
+    renderVideoGrid(filtered);
+    showHome();
+    showToast(`📺 Showing videos from ${channel}`);
+}
+
+function filterByCategory(category) {
+    filterVideos(category, null);
+    showHome();
+    document.querySelectorAll('.chip').forEach(c => {
+        if (c.textContent === category) c.classList.add('active');
+    });
+}
+
+// ===========================
+// SEARCH
+// ===========================
+function handleSearch(e) {
+    e.preventDefault();
+    const query = document.getElementById('searchInput').value.trim();
+    if (!query) return;
+    showSearchPage(query);
+}
+
+function renderSearchResults(query) {
+    const q = query.toLowerCase();
+    const results = videos.filter(v =>
+        v.title.toLowerCase().includes(q) ||
+        v.channel.toLowerCase().includes(q) ||
+        v.category.toLowerCase().includes(q) ||
+        v.description.toLowerCase().includes(q)
+    );
+
+    const container = document.getElementById('searchResults');
+    container.innerHTML = `
+        <div style="margin-bottom: 24px; color: var(--text-secondary); font-size: 14px;">
+            ${results.length > 0 ? `About ${results.length} results for "<strong style="color:white">${query}</strong>"` : `No results found for "<strong style="color:white">${query}</strong>"`}
+        </div>
+        ${results.length === 0 ? `
+            <div style="text-align: center; padding: 80px; color: var(--text-secondary);">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.3; margin-bottom:16px; display:block; margin-left:auto; margin-right:auto;">
+                    <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+                <p style="font-size: 20px; font-weight: 600;">No results found</p>
+                <p style="margin-top: 8px;">Try different keywords</p>
+            </div>
+        ` : results.map(video => `
+            <div class="search-result" onclick="showPlayer(${video.id})">
+                <div class="search-thumbnail">
+                    <img src="${video.thumbnail}" alt="${video.title}" onerror="this.src='https://picsum.photos/360/202?random=${video.id}'">
+                    <span class="duration" style="background: ${video.duration === 'LIVE' ? 'var(--accent)' : 'rgba(0,0,0,0.85)'}">
+                        ${video.duration === 'LIVE' ? '🔴 LIVE' : video.duration}
+                    </span>
+                </div>
+                <div class="search-result-info">
+                    <div class="search-result-title">${video.title}</div>
+                    <div class="search-result-stats">${video.views} views • ${video.uploadDate}</div>
+                    <div class="search-result-channel">
+                        <div class="channel-icon" style="background: ${video.channelColor}; width:24px; height:24px; font-size:11px;">${video.channelInitial}</div>
+                        <span style="font-size: 13px; color: var(--text-secondary);">${video.channel}</span>
+                        ${video.trending ? '<span class="trending-badge">🔥 Trending</span>' : ''}
+                    </div>
+                    <div class="search-result-desc">${video.description}</div>
+                </div>
+            </div>
+        `).join('')}
+    `;
+}
+
+// ===========================
+// VIDEO PLAYER
+// ===========================
+function renderVideoPlayer() {
+    const display = document.getElementById('playerThumbnailDisplay');
+    display.innerHTML = `
+        <img src="${currentVideo.thumbnail}" alt="${currentVideo.title}" style="width:100%; height:100%; object-fit:cover; opacity:0.6;" onerror="this.src='https://picsum.photos/1280/720?random=${currentVideo.id}'">
+        <div style="position:absolute; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.3);"></div>
+        <div style="position:absolute; bottom:20px; left:20px; right:20px;">
+            <div style="font-size:16px; font-weight:600; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">${currentVideo.title}</div>
+        </div>
+    `;
+    document.getElementById('bigPlayBtn').classList.remove('hidden');
+    document.getElementById('progressBar').style.width = '0%';
+    document.getElementById('timeDisplay').textContent = '0:00 / ' + currentVideo.duration;
+    updatePlayButton(false);
+}
+
+function renderVideoDetails() {
+    const isLiked = likedVideos.has(currentVideo.id);
+    const isSubscribed = subscribedChannels.has(currentVideo.channel);
+
+    document.getElementById('videoDetails').innerHTML = `
+        <h1>${currentVideo.title}</h1>
+        <div class="video-actions">
+            <div class="action-group">
+                <button class="action-btn ${isLiked ? 'liked' : ''}" id="likeBtn" onclick="toggleLike()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>
+                    </svg>
+                    <span id="likeCount">${currentVideo.likes}</span>
+                </button>
+                <div class="action-divider"></div>
+                <button class="action-btn" onclick="showToast('👎 Disliked!')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/>
+                    </svg>
+                </button>
+            </div>
+            <button class="action-btn" style="background:var(--bg-tertiary); border-radius:20px;" onclick="showToast('🔗 Link copied to clipboard!')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                </svg>
+                Share
+            </button>
+            <button class="action-btn" style="background:var(--bg-tertiary); border-radius:20px;" onclick="showToast('💾 Saved to Watch Later!')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+                </svg>
+                Save
+            </button>
+            <div style="flex:1"></div>
+            <button class="subscribe-btn ${isSubscribed ? 'subscribed' : ''}" id="subscribeBtn" onclick="toggleSubscribe()">
+                ${isSubscribed ? '✓ Subscribed' : 'Subscribe'}
+            </button>
+        </div>
+
+        <div class="channel-info">
+            <div class="channel-icon" style="background: ${currentVideo.channelColor}; width:48px; height:48px; font-size:18px;">
+                ${currentVideo.channelInitial}
+            </div>
+            <div class="channel-details">
+                <div class="channel-title">${currentVideo.channel}</div>
+                <div class="subscriber-count">${currentVideo.subscribers} subscribers</div>
+            </div>
+        </div>
+
+        <div class="description-box" onclick="toggleDescription()">
+            <div class="views-date">${currentVideo.views} views • ${currentVideo.uploadDate}</div>
+            <div class="description-text" id="descText">${currentVideo.description}</div>
+            <div class="show-more" id="showMoreBtn">Show more ▼</div>
+        </div>
+
+        <div class="comments-section">
+            <div class="comments-header">
+                <h3>247 Comments</h3>
+                <button class="sort-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/>
+                    </svg>
+                    Sort by
+                </button>
+            </div>
+
+            <div class="add-comment">
+                <div class="avatar" style="width:36px; height:36px; font-size:13px; flex-shrink:0;">U</div>
+                <div style="flex:1">
+                    <input type="text" class="comment-input" id="commentInput" placeholder="Add a comment..." onkeydown="submitComment(event)">
+                </div>
+            </div>
+
+            <div id="commentsList">
+                ${generateComments()}
+            </div>
+        </div>
+    `;
+}
+
+function generateComments() {
+    const comments = [
+        { name: "Alex Johnson", time: "2 days ago", text: "This is absolutely amazing content! I've been following this channel for years and the quality just keeps getting better! 🔥", likes: 2847, avatar: "A", color: "linear-gradient(135deg, #667eea, #764ba2)" },
+        { name: "Sarah Williams", time: "1 day ago", text: "Just finished watching this and my mind is blown. Already applied these techniques to my project and got amazing results!", likes: 1203, avatar: "S", color: "linear-gradient(135deg, #f093fb, #f5576c)" },
+        { name: "TechEnthusiast99", time: "5 hours ago", text: "The section at 15:30 is pure gold. Been struggling with this concept for weeks and you explained it so clearly!", likes: 891, avatar: "T", color: "linear-gradient(135deg, #4facfe, #00f2fe)" },
+        { name: "CodingNewbie", time: "3 hours ago", text: "As a complete beginner, this helped me SO much. Thank you for making it accessible to everyone! ❤️", likes: 456, avatar: "C", color: "linear-gradient(135deg, #43e97b, #38f9d7)" },
+        { name: "DevMaster2024", time: "1 hour ago", text: "I've watched 50+ tutorials on this topic and this is by far the best one. Subscribing immediately!", likes: 234, avatar: "D", color: "linear-gradient(135deg, #fa709a, #fee140)" }
+    ];
+
+    return comments.map(c => `
+        <div class="comment">
+            <div class="avatar" style="width:36px; height:36px; font-size:13px; flex-shrink:0; background:${c.color};">${c.avatar}</div>
+            <div class="comment-content">
+                <div class="comment-author">${c.name} <span>${c.time}</span></div>
+                <div class="comment-text">${c.text}</div>
+                <div class="comment-actions">
+                    <button class="comment-like-btn" onclick="likeComment(this, ${c.likes})">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>
+                        </svg>
+                        ${c.likes.toLocaleString()}
+                    </button>
+                    <button class="comment-like-btn" onclick="showToast('👎 Disliked comment')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/>
+                        </svg>
+                    </button>
+                    <button class="comment-like-btn" onclick="showToast('💬 Reply coming soon!')">Reply</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderRecommendedVideos() {
+    const recommended = videos.filter(v => v.id !== currentVideo.id);
+    document.getElementById('recommendedVideos').innerHTML = recommended.map(video => `
+        <div class="recommended-video" onclick="showPlayer(${video.id})">
+            <div class="rec-thumbnail">
+                <img src="${video.thumbnail}" alt="${video.title}" onerror="this.src='https://picsum.photos/168/94?random=${video.id}'">
+                <span class="duration" style="background: ${video.duration === 'LIVE' ? 'var(--accent)' : 'rgba(0,0,0,0.85)'}">
+                    ${video.duration === 'LIVE' ? '🔴' : video.duration}
+                </span>
+            </div>
+            <div class="rec-info">
+                <div class="rec-title">${video.title}</div>
+                <div class="rec-channel">${video.channel}</div>
+                <div class="rec-stats">${video.views} views</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===========================
+// PLAYER CONTROLS (Simulated)
+// ===========================
+function startPlayer() {
+    isPlaying = false;
+    currentTime = 0;
+    totalDuration = parseDuration(currentVideo.duration);
+}
+
+function parseDuration(dur) {
+    if (dur === 'LIVE') return 3600;
+    const parts = dur.split(':').map(Number);
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return 600;
+}
+
+function formatTime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+    if (h > 0) return `${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function togglePlay() {
+    isPlaying = !isPlaying;
+    updatePlayButton(isPlaying);
+    document.getElementById('bigPlayBtn').classList.add('hidden');
+
+    if (isPlaying) {
+        playerInterval = setInterval(() => {
+            if (currentTime >= totalDuration) {
+                currentTime = 0;
+                isPlaying = false;
+                updatePlayButton(false);
+                clearInterval(playerInterval);
+                document.getElementById('bigPlayBtn').classList.remove('hidden');
+                return;
+            }
+            currentTime += 1;
+            const progress = (currentTime / totalDuration) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('timeDisplay').textContent = `${formatTime(currentTime)} / ${formatTime(totalDuration)}`;
+        }, 1000);
+    } else {
+        clearInterval(playerInterval);
+        document.getElementById('bigPlayBtn').classList.remove('hidden');
+    }
+}
+
+function updatePlayButton(playing) {
+    const btn = document.getElementById('playPauseBtn');
+    if (!btn) return;
+    btn.innerHTML = playing
+        ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+        : `<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>`;
+}
+
+function seekVideo(e) {
+    const container = document.getElementById('progressContainer');
+    const rect = container.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const pct = Math.max(0, Math.min(1, x / rect.width));
+    currentTime = Math.floor(pct * totalDuration);
+    document.getElementById('progressBar').style.width = (pct * 100) + '%';
+    document.getElementById('timeDisplay').textContent = `${formatTime(currentTime)} / ${formatTime(totalDuration)}`;
+}
+
+function skipBack() {
+    currentTime = Math.max(0, currentTime - 10);
+    document.getElementById('progressBar').style.width = (currentTime / totalDuration * 100) + '%';
+    document.getElementById('timeDisplay').textContent = `${formatTime(currentTime)} / ${formatTime(totalDuration)}`;
+    showToast('⏪ -10 seconds');
+}
+
+function skipForward() {
+    currentTime = Math.min(totalDuration, currentTime + 10);
+    document.getElementById('progressBar').style.width = (currentTime / totalDuration * 100) + '%';
+    document.getElementById('timeDisplay').textContent = `${formatTime(currentTime)} / ${formatTime(totalDuration)}`;
+    showToast('⏩ +10 seconds');
+}
+
+function toggleMute() {
+    isMuted = !isMuted;
+    const btn = document.getElementById('muteBtn');
+    btn.innerHTML = isMuted
+        ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`
+        : `<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
+    document.getElementById('volumeSlider').value = isMuted ? 0 : 80;
+    showToast(isMuted ? '🔇 Muted' : '🔊 Unmuted');
+}
+
+function setVolume(val) {
+    isMuted = val == 0;
+}
+
+function toggleFullscreen() {
+    const player = document.getElementById('customPlayer');
+    if (!document.fullscreenElement) {
+        player.requestFullscreen?.();
+    } else {
+        document.exitFullscreen?.();
+    }
+}
+
+function stopPlayer() {
+    clearInterval(playerInterval);
+    isPlaying = false;
+    currentTime = 0;
+}
+
+// ===========================
+// INTERACTIONS
+// ===========================
+function toggleLike() {
+    if (!currentVideo) return;
+    const btn = document.getElementById('likeBtn');
+    const countEl = document.getElementById('likeCount');
+
+    if (likedVideos.has(currentVideo.id)) {
+        likedVideos.delete(currentVideo.id);
+        btn.classList.remove('liked');
+        showToast('👍 Like removed');
+    } else {
+        likedVideos.add(currentVideo.id);
+        btn.classList.add('liked');
+        showToast('👍 Liked!');
+    }
+}
+
+function toggleSubscribe() {
+    if (!currentVideo) return;
+    const btn = document.getElementById('subscribeBtn');
+
+    if (subscribedChannels.has(currentVideo.channel)) {
+        subscribedChannels.delete(currentVideo.channel);
+        btn.textContent = 'Subscribe';
+        btn.classList.remove('subscribed');
+        showToast(`🔕 Unsubscribed from ${currentVideo.channel}`);
+    } else {
+        subscribedChannels.add(currentVideo.channel);
+        btn.textContent = '✓ Subscribed';
+        btn.classList.add('subscribed');
+        showToast(`🔔 Subscribed to ${currentVideo.channel}!`);
+    }
+}
+
+function toggleDescription() {
+    const desc = document.getElementById('descText');
+    const btn = document.getElementById('showMoreBtn');
+    const expanded = desc.classList.toggle('expanded');
+    btn.textContent = expanded ? 'Show less ▲' : 'Show more ▼';
+}
+
+function likeComment(btn, count) {
+    const svg = btn.querySelector('svg');
+    const isLiked = btn.dataset.liked === 'true';
+    btn.dataset.liked = !isLiked;
+    const newCount = isLiked ? count - 1 : count + 1;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${!isLiked ? '#2196f3' : 'currentColor'}"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg> ${newCount.toLocaleString()}`;
+    btn.style.color = !isLiked ? '#2196f3' : '';
+}
+
+function submitComment(event) {
+    if (event.key !== 'Enter') return;
+    const input = document.getElementById('commentInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const list = document.getElementById('commentsList');
+    const newComment = document.createElement('div');
+    newComment.className = 'comment';
+    newComment.style.animation = 'fadeIn 0.3s ease';
+    newComment.innerHTML = `
+        <div class="avatar" style="width:36px; height:36px; font-size:13px; flex-shrink:0;">U</div>
+        <div class="comment-content">
+            <div class="comment-author">You <span>Just now</span></div>
+            <div class="comment-text">${text}</div>
+            <div class="comment-actions">
+                <button class="comment-like-btn" onclick="likeComment(this, 0)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+                    0
+                </button>
+                <button class="comment-like-btn" onclick="showToast('💬 Reply coming soon!')">Reply</button>
+            </div>
+        </div>
+    `;
+    list.prepend(newComment);
+    input.value = '';
+    showToast('💬 Comment posted!');
+}
+
+// ===========================
+// TOAST NOTIFICATION
+// ===========================
+let toastTimeout;
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    clearTimeout(toastTimeout);
+    toast.textContent = message;
+    toast.classList.add('show');
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// Add fade-in animation
+const style = document.createElement('style');
+style.textContent = '@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }';
+document.head.appendChild(style);
+</script>
+</body>
+</html>
